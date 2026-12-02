@@ -38,7 +38,7 @@ hackathon/
 ├── stl-hackathon-2026-grid-starter/   # GRID data repo (clone separately, never commit)
 └── read-the-rotate/                   # this repo
     ├── src/            # game (Phaser 4 + TypeScript + Vite), built in WebStorm
-    ├── pipeline/       # Python scripts that turn GRID data into scenarios, built in PyCharm
+    ├── pipeline/       # Python scripts that turn GRID data into scenarios
     ├── public/packs/   # scenario packs: demo/ is committed, pro/ is generated and gitignored
     └── scripts/        # repo tooling
 ```
