@@ -1,7 +1,7 @@
 // Run: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOARD_SIZE, MIN_CROWD, betterThan, insert, parseBoard, parseScores, rankOf } from './booth.ts';
+import { BOARD_SIZE, MIN_CROWD, betterThan, insert, loadBoard, parseBoard, parseScores, rankOf, recordScore, saveBoard } from './booth.ts';
 
 const board = [{ name: 'AAA', score: 900 }, { name: 'BBB', score: 500 }];
 
@@ -43,4 +43,29 @@ test('parseScores keeps numbers only', () => {
     assert.deepEqual(parseScores('[1,"x",null,2.5]'), [1, 2.5]);
     assert.deepEqual(parseScores('oops'), []);
     assert.deepEqual(parseScores('{"a":1}'), []);
+});
+
+test('storage write failures keep leaderboard and score history in memory', () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: {
+            getItem: (key: string) => key.endsWith('/leaderboard')
+                ? JSON.stringify(board)
+                : JSON.stringify([5, 10, 15, 20, 25]),
+            setItem: () => { throw new Error('storage is full'); },
+        },
+    });
+
+    try {
+        const updatedBoard = [{ name: 'NEW', score: 1000 }];
+        saveBoard(updatedBoard);
+        assert.deepEqual(loadBoard(), updatedBoard);
+
+        assert.deepEqual(recordScore(30), [5, 10, 15, 20, 25]);
+        assert.deepEqual(recordScore(35), [5, 10, 15, 20, 25, 30]);
+    } finally {
+        if (original) Object.defineProperty(globalThis, 'localStorage', original);
+        else delete (globalThis as { localStorage?: Storage }).localStorage;
+    }
 });

@@ -11,6 +11,8 @@ export const MIN_CROWD = 5; // compare against the booth only once this many ses
 const MAX_SCORES = 2000;
 let memory: Entry[] = []; // fallbacks when the browser blocks storage
 let memoryScores: number[] = [];
+let boardStored = true;
+let scoresStored = true;
 
 /** Place a score would take on the board (0 = top), or -1 if it does not make it. Ties go below older scores. */
 export function rankOf (board: Entry[], score: number)
@@ -44,6 +46,7 @@ export function parseBoard (raw: string | null): Entry[]
 
 export function loadBoard ()
 {
+    if (!boardStored) return memory;
     try {
         return parseBoard(localStorage.getItem(KEY));
     } catch {
@@ -57,6 +60,7 @@ export function saveBoard (board: Entry[])
     try {
         localStorage.setItem(KEY, JSON.stringify(board));
     } catch {
+        boardStored = false;
         // storage blocked: the board lasts until the page reloads
     }
 }
@@ -82,15 +86,18 @@ export function parseScores (raw: string | null): number[]
 export function recordScore (score: number)
 {
     let before = memoryScores;
-    try {
-        before = parseScores(localStorage.getItem(SCORES_KEY));
-    } catch {
-        // storage blocked: use this page's scores only
+    if (scoresStored) {
+        try {
+            before = parseScores(localStorage.getItem(SCORES_KEY));
+        } catch {
+            // storage blocked: use this page's scores only
+        }
     }
     memoryScores = [...before, score].slice(-MAX_SCORES);
     try {
         localStorage.setItem(SCORES_KEY, JSON.stringify(memoryScores));
     } catch {
+        scoresStored = false;
         // storage blocked
     }
     return before;
