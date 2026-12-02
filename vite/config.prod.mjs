@@ -1,14 +1,21 @@
 import { defineConfig } from 'vite';
 import { rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 // GRID data licence: the pro pack must never end up in a build that gets hosted.
 // Local booth builds can keep it with INCLUDE_PRO_PACK=1.
-const dropProPack = () => ({
-    name: 'drop-pro-pack',
-    closeBundle() {
-        if (process.env.INCLUDE_PRO_PACK !== '1') rmSync('dist/packs/pro', { recursive: true, force: true });
-    }
-});
+const dropProPack = () => {
+    let outDir;
+    return {
+        name: 'drop-pro-pack',
+        configResolved(config) {
+            outDir = resolve(config.root, config.build.outDir);
+        },
+        closeBundle() {
+            if (process.env.INCLUDE_PRO_PACK !== '1') rmSync(join(outDir, 'packs/pro'), { recursive: true, force: true });
+        }
+    };
+};
 
 const phasermsg = () => {
     return {

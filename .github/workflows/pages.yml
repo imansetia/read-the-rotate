@@ -26,6 +26,7 @@ jobs:
           node-version: 22 # 22.18+ runs the .ts tests directly
           cache: npm
       - run: npm ci
+      - run: npm run check-data
       - run: npm test
       - run: npm run build
       - run: test ! -e dist/packs/pro # never publish match data
